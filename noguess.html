@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Number Guess Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-6 rounded-lg shadow-lg w-80 text-center">
+    <h1 class="text-2xl font-bold mb-4">Number Guess Game</h1>
+
+    <p class="mb-2">Guess a number between <span id="range">1 and 100</span></p>
+
+    <input 
+      id="guessInput" 
+      type="number" 
+      class="border p-2 w-full mb-3 rounded"
+      placeholder="Enter your guess"
+    >
+
+    <button 
+      id="guessBtn" 
+      class="bg-blue-500 text-white px-4 py-2 rounded w-full mb-2 hover:bg-blue-600"
+    >
+      Guess
+    </button>
+
+    <button 
+      id="resetBtn" 
+      class="bg-gray-500 text-white px-4 py-2 rounded w-full hover:bg-gray-600"
+    >
+      New Game
+    </button>
+
+    <p id="feedback" class="mt-4 font-semibold"></p>
+    <p id="attempts" class="text-sm text-gray-600 mt-1"></p>
+
+  </div>
+
+<script>
+const guessInput = document.getElementById("guessInput");
+const guessBtn = document.getElementById("guessBtn");
+const resetBtn = document.getElementById("resetBtn");
+const feedback = document.getElementById("feedback");
+const attemptsText = document.getElementById("attempts");
+
+const min = 1;
+const max = 100;
+const maxAttempts = 7;
+
+let secret;
+let remaining;
+let guesses;
+let gameOver;
+
+function startGame() {
+  secret = Math.floor(Math.random() * (max - min + 1)) + min;
+  remaining = maxAttempts;
+  guesses = [];
+  gameOver = false;
+
+  feedback.textContent = "";
+  attemptsText.textContent = "Attempts left: " + remaining;
+  guessInput.value = "";
+  guessInput.disabled = false;
+  guessBtn.disabled = false;
+
+  document.body.classList.remove("bg-green-200", "bg-red-200");
+}
+
+function handleGuess() {
+  if (gameOver) return;
+
+  const value = Number(guessInput.value);
+
+  if (!Number.isInteger(value) || value < min || value > max) {
+    feedback.textContent = "Enter a valid number between " + min + " and " + max;
+    return;
+  }
+
+  if (guesses.includes(value)) {
+    feedback.textContent = "You already guessed that number";
+    return;
+  }
+
+  guesses.push(value);
+  remaining--;
+
+  if (value === secret) {
+    feedback.textContent = "You win! The number was " + secret;
+    document.body.classList.add("bg-green-200");
+    endGame();
+  } 
+  else if (remaining === 0) {
+    feedback.textContent = "Game over! The number was " + secret;
+    document.body.classList.add("bg-red-200");
+    endGame();
+  } 
+  else {
+    feedback.textContent = value < secret ? "Too low!" : "Too high!";
+    attemptsText.textContent = "Attempts left: " + remaining;
+  }
+
+  guessInput.value = "";
+}
+
+function endGame() {
+  gameOver = true;
+  guessInput.disabled = true;
+  guessBtn.disabled = true;
+}
+
+guessBtn.addEventListener("click", handleGuess);
+
+guessInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") handleGuess();
+});
+
+resetBtn.addEventListener("click", startGame);
+
+startGame();
+</script>
+
+</body>
+</html>
